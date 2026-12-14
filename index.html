@@ -854,12 +854,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         renderAllTables();
       });
 
-      // Tabs switching
+            // Tabs switching
       const tabs = [
         { tab: document.getElementById('tab-log'), panel: document.getElementById('panel-log') },
         { tab: document.getElementById('tab-compare'), panel: document.getElementById('panel-compare') },
         { tab: document.getElementById('tab-records'), panel: document.getElementById('panel-records') }
-      ];
+      ].filter(item => item.tab && item.panel);
 
       function activateTab(targetTab) {
         tabs.forEach(item => {
@@ -870,14 +870,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           item.tab.classList.toggle('text-primary', active);
           item.tab.classList.toggle('border-transparent', !active);
           item.tab.classList.toggle('text-on-surface-variant', !active);
-          if (active) item.panel.removeAttribute('hidden');
-          else item.panel.setAttribute('hidden', '');
+          if (active) {
+            item.panel.removeAttribute('hidden');
+            item.panel.style.display = '';
+          } else {
+            item.panel.setAttribute('hidden', '');
+            item.panel.style.display = 'none';
+          }
         });
       }
 
       tabs.forEach(({ tab }) => {
         tab.addEventListener('click', () => activateTab(tab));
       });
+
+      if (tabs.length) activateTab(tabs[0].tab);
+
 
       function getSiteAvgScore(site) {
         const siteRecs = records.filter(r => r.siteId === site.id);
