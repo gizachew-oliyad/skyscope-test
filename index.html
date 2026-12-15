@@ -111,46 +111,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>[hidden] { display: none !important; } .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <!-- Top App Header -->
+        <!-- Top App Header -->
     <header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-20">
-      <div class="max-w-[1280px] mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="max-w-[1280px] mx-auto px-page-margin py-gutter-sm sm:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
           <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">travel_explore</span>
           </div>
           <div>
             <h1 class="font-headline text-headline-md text-on-surface leading-none" data-design-text-token="headline-md">SkyScope</h1>
-            <p class="font-label text-label-md text-on-surface-variant mt-0.5" data-design-text-token="label-md">Night-Sky Observation &amp; Site Quality Workbench</p>
+            <p class="font-label text-label-md text-on-surface-variant mt-0.5 hidden sm:block" data-design-text-token="label-md">Night-Sky Observation &amp; Site Quality Workbench</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-gutter-sm">
+        <div class="flex items-center gap-1.5 sm:gap-gutter-sm">
           <!-- COMPONENT: button-secondary -->
-          <button id="btn-reset-demo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <button id="btn-reset-demo" title="Reset Demo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-2.5 sm:px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
-            <span data-design-text-token="label-lg">Reset Demo</span>
+            <span class="hidden md:inline" data-design-text-token="label-lg">Reset Demo</span>
           </button>
 
           <!-- COMPONENT: button-secondary -->
-          <button id="btn-load-csv" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <button id="btn-load-csv" title="Load CSV" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-2.5 sm:px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
-            <span data-design-text-token="label-lg">Load CSV</span>
+            <span class="hidden md:inline" data-design-text-token="label-lg">Load CSV</span>
           </button>
 
           <!-- COMPONENT: button-secondary -->
-          <button id="btn-save-csv" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <button id="btn-save-csv" title="Save CSV" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-2.5 sm:px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
-            <span data-design-text-token="label-lg">Save CSV</span>
+            <span class="hidden md:inline" data-design-text-token="label-lg">Save CSV</span>
           </button>
 
           <!-- COMPONENT: button-secondary -->
-          <a id="btn-github-repo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com/skyscope-oop/skyscope-java" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <a id="btn-github-repo" title="GitHub Repo" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs px-2.5 sm:px-gutter-md py-gutter-sm rounded bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
-            <span data-design-text-token="label-lg">GitHub Repo</span>
+            <span class="hidden md:inline" data-design-text-token="label-lg">GitHub Repo</span>
           </a>
         </div>
       </div>
@@ -835,7 +835,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const res = calculateScore(site.bortle, activeObsType, cloud, moon, trans);
         const newRec = {
           id: Date.now(),
-          date: '2026-12-09',
+          date: new Date().toISOString().slice(0, 10),
           siteId: site.id,
           siteName: site.name,
           type: activeObsType,
