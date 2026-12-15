@@ -397,14 +397,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Inline Register Site Form (hidden until toggled) -->
-          <form id="form-add-site" hidden class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 sm:grid-cols-4 gap-gutter-md items-end">
+          <form id="form-add-site" hidden class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md grid grid-cols-1 sm:grid-cols-5 gap-gutter-md items-end">
             <label class="flex flex-col gap-gutter-xs sm:col-span-2">
               <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Site name</span>
-              <input id="new-site-name" type="text" required placeholder="e.g., Taconic Ridge Overlook" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <input id="new-site-name" type="text" required placeholder="e.g., Menagesha Suba Forest" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Bortle class (1–9)</span>
               <input id="new-site-bortle" type="number" min="1" max="9" value="3" required class="w-full rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Coordinates</span>
+              <input id="new-site-coords" type="text" required placeholder="e.g., 9.01° N, 38.55° E" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
             </label>
             <button type="submit" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
               <span data-design-text-token="label-lg">Add Site</span>
@@ -668,6 +672,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       const STORAGE_KEY = 'skyscope_records_ethiopia_v1';
+      const SITES_STORAGE_KEY = 'skyscope_sites_ethiopia_v1';
 
       const defaultSites = [
         { id: 'bale-mountains', name: 'Bale Mountains Plateau', bortle: 2, coords: '6.83° N, 39.73° E', bestFor: 'Deep-Sky & Light Survey' },
@@ -677,6 +682,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       ];
 
       let sites = defaultSites.map(s => ({ ...s }));
+      try {
+  const rawSites = localStorage.getItem(SITES_STORAGE_KEY);
+  if (rawSites) {
+    const parsedSites = JSON.parse(rawSites);
+    if (Array.isArray(parsedSites) && parsedSites.length) sites = parsedSites;
+  }
+} catch (e) {}
+
+function saveSites() {
+  try { localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(sites)); } catch (e) {}
+}
 
       const defaultRecords = [
         { id: 1, date: '2026-12-06', siteId: 'bale-mountains', siteName: 'Bale Mountains Plateau', type: 'deep-sky', target: 'M31 Andromeda Galaxy', cloud: 6, moon: 10, transparency: 9, score: 94 },
@@ -1038,6 +1054,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (err) {}
+        saveSites();
 
         syncSiteDropdown();
         updateLiveScorer();
@@ -1074,9 +1091,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         e.preventDefault();
         const name = document.getElementById('new-site-name').value.trim();
         const bortle = Math.max(1, Math.min(9, Number(document.getElementById('new-site-bortle').value) || 4));
+        const coords = document.getElementById('new-site-coords').value.trim() || 'Coordinates pending';
         if (!name) return;
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        sites.push({ id, name, bortle, coords: '41.90° N, 75.10° W', bestFor: bortle <= 3 ? 'Deep-Sky & Light Survey' : 'Satellite Pass' });
+
+        const baseId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site';
+        let id = baseId;
+        let suffix = 2;
+        while (sites.some(s => s.id === id)) {
+          id = `${baseId}-${suffix++}`;
+        }
+
+        sites.push({
+          id,
+          name,
+          bortle,
+          coords,
+          bestFor: bortle <= 3 ? 'Deep-Sky & Light Survey' : 'Satellite Pass'
+        });
+        saveSites();
         syncSiteDropdown();
         formAddSite.reset();
         formAddSite.setAttribute('hidden', '');
@@ -1086,11 +1118,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // CSV Save / Load inline panel
       const csvDrawer = document.getElementById('csv-drawer');
       const csvText = document.getElementById('csv-textarea');
+
+      function escapeCsvField(val) {
+        const str = String(val ?? '');
+        return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      }
+
+      function parseCsvRow(line) {
+        const fields = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              current += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            fields.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        fields.push(current.trim());
+        return fields;
+      }
+
       function toCsv() {
         const header = 'date,siteName,type,target,cloud,moon,transparency,score';
-        const rows = records.map(r => `${r.date},"${r.siteName}",${r.type},"${r.target}",${r.cloud},${r.moon},${r.transparency},${r.score}`);
+        const rows = records.map(r => [
+          r.date,
+          escapeCsvField(r.siteName),
+          r.type,
+          escapeCsvField(r.target),
+          r.cloud,
+          r.moon,
+          r.transparency,
+          r.score
+        ].join(','));
         return [header, ...rows].join('\n');
       }
+
       document.getElementById('btn-save-csv').addEventListener('click', () => {
         csvText.value = toCsv();
         csvDrawer.removeAttribute('hidden');
@@ -1103,37 +1179,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         csvDrawer.setAttribute('hidden', '');
       });
       document.getElementById('btn-apply-csv').addEventListener('click', () => {
-        const lines = csvText.value.trim().split('\n').slice(1);
+        const validTypes = new Set(['deep-sky', 'satellite', 'light-pollution']);
+        const lines = csvText.value.trim().split(/\r?\n/).slice(1).filter(l => l.trim());
         const parsed = lines.map((line, idx) => {
-          const parts = line.split(',');
+          const parts = parseCsvRow(line);
           if (parts.length < 8) return null;
-          const siteName = parts[1].replace(/"/g, '').trim();
+          const siteName = parts[1];
           const matchedSite = sites.find(s => s.name === siteName) || sites[0];
+          const rawType = parts[2];
           return {
             id: Date.now() + idx,
-            date: parts[0].trim(),
+            date: parts[0],
             siteId: matchedSite.id,
             siteName,
-            type: parts[2].trim(),
-            target: parts[3].replace(/"/g, '').trim(),
+            type: validTypes.has(rawType) ? rawType : 'deep-sky',
+            target: parts[3],
             cloud: Number(parts[4]) || 0,
             moon: Number(parts[5]) || 0,
             transparency: Number(parts[6]) || 5,
             score: Number(parts[7]) || 50
           };
         }).filter(Boolean);
+
+        const statusMsg = document.getElementById('csv-status-msg');
         if (parsed.length) {
           records = parsed;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
           renderAllTables();
+          statusMsg.textContent = `Imported ${parsed.length} observation record(s).`;
           csvDrawer.setAttribute('hidden', '');
+        } else {
+          statusMsg.textContent = 'No valid CSV rows found. Keep the header row and 8 columns per line.';
         }
       });
 
       document.getElementById('btn-reset-demo').addEventListener('click', () => {
         sites = defaultSites.map(s => ({ ...s }));
         records = defaultRecords.slice();
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SITES_STORAGE_KEY);
+        } catch (e) {}
         syncSiteDropdown();
         updateLiveScorer();
         renderAllTables();
@@ -1360,6 +1446,7 @@ public class Main {
       });
       renderJavaTab('ObservingSite');
 
+      syncSiteDropdown();
       updateLiveScorer();
       renderAllTables();
     })();
